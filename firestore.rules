@@ -1,0 +1,528 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default deny catch-all
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------- Shared Helpers ----------
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string
+        && id.size() > 0
+        && id.size() <= 128
+        && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isAdmin() {
+      return isVerified()
+        && (
+          request.auth.token.email == 'nafiqking@gmail.com'
+          || exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+        );
+    }
+
+    function isBizOwner(bizId) {
+      return isSignedIn()
+        && (
+          bizId == request.auth.uid
+          || (
+            exists(/databases/$(database)/documents/businesses/$(bizId))
+            && get(/databases/$(database)/documents/businesses/$(bizId)).data.ownerId == request.auth.uid
+          )
+        );
+    }
+
+    function isValidTimestamp(val) {
+      return val is timestamp;
+    }
+
+    function isServerTimeNow(val) {
+      return val is timestamp && val == request.time;
+    }
+
+    function isValidISODate(val) {
+      return val is string && val.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isOptionalISODate(val) {
+      return val is string && (val == '' || val.matches('^\\d{4}-\\d{2}-\\d{2}$'));
+    }
+
+    function isValidTimeSlot(val) {
+      return val is string && val.matches('^[0-2][0-9]:[0-5][0-9]$');
+    }
+
+    function isValidEmail(val) {
+      return val is string && val.size() >= 3 && val.size() <= 160;
+    }
+
+    function isOptionalEmail(val) {
+      return val is string && val.size() <= 160;
+    }
+
+    function isValidOptionalUrl(val) {
+      return val is string
+        && val.size() <= 300
+        && (
+          val == ''
+          || val.matches('^https://.*')
+          || val.matches('^/src/assets/images/.*')
+          || val.matches('^/assets/.*')
+        );
+    }
+
+    // ---------- Entity Validators ----------
+
+    function isValidUser(data) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'email', 'phone',
+          'whatsappReminder24h', 'whatsappReminder2h', 'autoExportICS',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'name', 'email', 'phone',
+          'whatsappReminder24h', 'whatsappReminder2h', 'autoExportICS',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && isValidEmail(data.email)
+        && data.phone is string && data.phone.size() <= 32
+        && data.whatsappReminder24h is bool
+        && data.whatsappReminder2h is bool
+        && data.autoExportICS is bool
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidBusiness(data) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'ownerName', 'email', 'phone', 'branchLocation',
+          'refCode', 'status', 'createdAtISO', 'activeUntilISO', 'waAddonUntilISO',
+          'duitNowMerchantName', 'duitNowMerchantId', 'whatsappSender',
+          'autoCalendarSync', 'openHour', 'closeHour',
+          'statsServices', 'statsBookingsMonth', 'statsWhatsappSent',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'name', 'ownerName', 'email', 'phone', 'branchLocation',
+          'refCode', 'status', 'createdAtISO', 'activeUntilISO', 'waAddonUntilISO',
+          'duitNowMerchantName', 'duitNowMerchantId', 'whatsappSender',
+          'autoCalendarSync', 'openHour', 'closeHour',
+          'statsServices', 'statsBookingsMonth', 'statsWhatsappSent',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 120
+        && data.ownerName is string && data.ownerName.size() >= 1 && data.ownerName.size() <= 120
+        && isValidEmail(data.email)
+        && data.phone is string && data.phone.size() <= 32
+        && data.branchLocation is string && data.branchLocation.size() <= 200
+        && data.refCode is string && data.refCode.size() >= 3 && data.refCode.size() <= 32
+        && data.refCode.matches('^[a-zA-Z0-9_\\-]+$')
+        && data.status in ['active', 'locked']
+        && isValidISODate(data.createdAtISO)
+        && isOptionalISODate(data.activeUntilISO)
+        && isOptionalISODate(data.waAddonUntilISO)
+        && data.duitNowMerchantName is string && data.duitNowMerchantName.size() <= 120
+        && data.duitNowMerchantId is string && data.duitNowMerchantId.size() <= 64
+        && data.whatsappSender is string && data.whatsappSender.size() <= 32
+        && data.autoCalendarSync is bool
+        && isValidTimeSlot(data.openHour)
+        && isValidTimeSlot(data.closeHour)
+        && data.statsServices is int && data.statsServices >= 0 && data.statsServices <= 10000
+        && data.statsBookingsMonth is int && data.statsBookingsMonth >= 0 && data.statsBookingsMonth <= 1000000
+        && data.statsWhatsappSent is int && data.statsWhatsappSent >= 0 && data.statsWhatsappSent <= 1000000
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidService(data) {
+      return data.keys().hasAll([
+          'ownerId', 'name', 'category', 'durationMinutes', 'priceRM',
+          'description', 'specialistName', 'specialistRole', 'active',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'name', 'category', 'durationMinutes', 'priceRM',
+          'description', 'specialistName', 'specialistRole', 'imageUrl', 'active',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 140
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 60
+        && data.durationMinutes is int && data.durationMinutes >= 5 && data.durationMinutes <= 720
+        && data.priceRM is number && data.priceRM >= 0 && data.priceRM <= 100000
+        && data.description is string && data.description.size() <= 500
+        && data.specialistName is string && data.specialistName.size() >= 1 && data.specialistName.size() <= 120
+        && data.specialistRole is string && data.specialistRole.size() <= 120
+        && (!('imageUrl' in data) || isValidOptionalUrl(data.imageUrl))
+        && data.active is bool
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidBooking(data) {
+      return data.keys().hasAll([
+          'ownerId', 'referenceCode', 'serviceId', 'serviceName', 'specialistName',
+          'customerName', 'customerPhone', 'customerEmail',
+          'date', 'timeSlot', 'durationMinutes', 'priceRM',
+          'paymentMethod', 'paymentStatus', 'status',
+          'calendarSynced', 'whatsappAutoNotify', 'createdAtText',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'referenceCode', 'serviceId', 'serviceName', 'specialistName',
+          'customerName', 'customerPhone', 'customerEmail',
+          'date', 'timeSlot', 'durationMinutes', 'priceRM',
+          'paymentMethod', 'paymentStatus', 'status', 'notes',
+          'calendarSynced', 'whatsappAutoNotify', 'duitNowRef', 'createdAtText',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.referenceCode is string && data.referenceCode.size() >= 3 && data.referenceCode.size() <= 40
+        && data.referenceCode.matches('^[a-zA-Z0-9_\\-]+$')
+        && isValidId(data.serviceId)
+        && data.serviceName is string && data.serviceName.size() >= 1 && data.serviceName.size() <= 140
+        && data.specialistName is string && data.specialistName.size() >= 1 && data.specialistName.size() <= 120
+        && data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 120
+        && data.customerPhone is string && data.customerPhone.size() >= 5 && data.customerPhone.size() <= 32
+        && isOptionalEmail(data.customerEmail)
+        && isValidISODate(data.date)
+        && isValidTimeSlot(data.timeSlot)
+        && data.durationMinutes is int && data.durationMinutes >= 5 && data.durationMinutes <= 720
+        && data.priceRM is number && data.priceRM >= 0 && data.priceRM <= 100000
+        && data.paymentMethod in ['duitnow_qr', 'pay_at_counter']
+        && data.paymentStatus in ['paid', 'pending_verification', 'pay_at_counter']
+        && data.status in ['confirmed', 'pending', 'completed', 'cancelled']
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 500))
+        && data.calendarSynced is bool
+        && data.whatsappAutoNotify is bool
+        && (!('duitNowRef' in data) || (data.duitNowRef is string && data.duitNowRef.size() <= 64))
+        && data.createdAtText is string && data.createdAtText.size() <= 40
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidBlockedSlot(data) {
+      return data.keys().hasAll([
+          'ownerId', 'date', 'timeSlot', 'reason', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'date', 'timeSlot', 'reason', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && isValidISODate(data.date)
+        && isValidTimeSlot(data.timeSlot)
+        && data.reason is string && data.reason.size() <= 200
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidWhatsAppRule(data) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'description', 'trigger', 'enabled', 'template',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'description', 'trigger', 'enabled', 'template',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.description is string && data.description.size() <= 300
+        && data.trigger in [
+          'booking_created', 'payment_verified', 'reminder_24h', 'status_updated', 'manual_test'
+        ]
+        && data.enabled is bool
+        && data.template is string && data.template.size() >= 1 && data.template.size() <= 1000
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    function isValidWhatsAppLog(data) {
+      return data.keys().hasAll([
+          'ownerId', 'bookingRef', 'recipientName', 'recipientPhone',
+          'triggerType', 'message', 'timestampText', 'deliveryState', 'createdAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'bookingRef', 'recipientName', 'recipientPhone',
+          'triggerType', 'message', 'timestampText', 'deliveryState', 'createdAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.bookingRef is string && data.bookingRef.size() <= 40
+        && data.recipientName is string && data.recipientName.size() >= 1 && data.recipientName.size() <= 120
+        && data.recipientPhone is string && data.recipientPhone.size() <= 32
+        && data.triggerType in [
+          'booking_created', 'payment_verified', 'reminder_24h', 'status_updated', 'manual_test'
+        ]
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 1200
+        && data.timestampText is string && data.timestampText.size() <= 20
+        && data.deliveryState in ['Terkirim', 'Dibaca', 'Beratur']
+        && isValidTimestamp(data.createdAt);
+    }
+
+    function isValidSubPayment(data) {
+      return data.keys().hasAll([
+          'ownerId', 'bizId', 'bizName', 'plan', 'amountRM',
+          'method', 'ref', 'status', 'createdAtISO', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'bizId', 'bizName', 'plan', 'amountRM',
+          'method', 'ref', 'status', 'createdAtISO', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && isValidId(data.bizId)
+        && data.bizName is string && data.bizName.size() >= 1 && data.bizName.size() <= 120
+        && data.plan in ['pro', 'wa_addon', 'pro_wa']
+        && data.amountRM is number
+        && (
+          (data.plan == 'pro' && data.amountRM == 29)
+          || (data.plan == 'wa_addon' && data.amountRM == 15)
+          || (data.plan == 'pro_wa' && data.amountRM == 44)
+        )
+        && data.method in ['duitnow_qr', 'tng_ewallet']
+        && data.ref is string && data.ref.size() >= 3 && data.ref.size() <= 64
+        && data.status in ['pending', 'approved', 'rejected']
+        && isValidISODate(data.createdAtISO)
+        && isValidTimestamp(data.createdAt)
+        && isValidTimestamp(data.updatedAt);
+    }
+
+    // ---------- /admins/{adminId} ----------
+    // Managed solely via Firebase Console / trusted backend. Clients cannot modify.
+    match /admins/{adminId} {
+      allow get: if isSignedIn() && (request.auth.uid == adminId || isAdmin());
+      allow list: if isAdmin();
+      allow create, update, delete: if false;
+    }
+
+    // ---------- /users/{userId} ----------
+    // Strictly private PII scoped to owning user (or admin read).
+    match /users/{userId} {
+      allow get: if isSignedIn() && (request.auth.uid == userId || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn()
+        && isValidId(userId)
+        && request.auth.uid == userId
+        && incoming().ownerId == request.auth.uid
+        && isValidUser(incoming())
+        && isServerTimeNow(incoming().createdAt)
+        && isServerTimeNow(incoming().updatedAt);
+      allow update: if isSignedIn()
+        && request.auth.uid == userId
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && isServerTimeNow(incoming().updatedAt)
+        && isValidUser(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'email', 'phone',
+          'whatsappReminder24h', 'whatsappReminder2h', 'autoExportICS',
+          'updatedAt'
+        ]);
+      allow delete: if false;
+    }
+
+    // ---------- /businesses/{bizId} ----------
+    match /businesses/{bizId} {
+      allow get: if isSignedIn() && (isAdmin() || existing().ownerId == request.auth.uid);
+      allow list: if isSignedIn() && (isAdmin() || existing().ownerId == request.auth.uid);
+      allow create: if isSignedIn()
+        && isValidId(bizId)
+        && (
+          isAdmin()
+          || (
+            bizId == request.auth.uid
+            && incoming().ownerId == request.auth.uid
+            && incoming().status == 'active'
+            && incoming().activeUntilISO == ''
+            && incoming().waAddonUntilISO == ''
+          )
+        )
+        && isValidBusiness(incoming())
+        && isServerTimeNow(incoming().createdAt)
+        && isServerTimeNow(incoming().updatedAt);
+      allow update: if isSignedIn()
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().createdAtISO == existing().createdAtISO
+        && incoming().refCode == existing().refCode
+        && isServerTimeNow(incoming().updatedAt)
+        && isValidBusiness(incoming())
+        && (
+          isAdmin()
+          || (
+            existing().ownerId == request.auth.uid
+            && existing().status == 'active'
+            && incoming().diff(existing()).affectedKeys().hasOnly([
+              'name', 'ownerName', 'email', 'phone', 'branchLocation',
+              'duitNowMerchantName', 'duitNowMerchantId', 'whatsappSender',
+              'autoCalendarSync', 'openHour', 'closeHour',
+              'statsServices', 'statsBookingsMonth', 'statsWhatsappSent',
+              'updatedAt'
+            ])
+          )
+        );
+      allow delete: if isAdmin();
+
+      // ---------- /businesses/{bizId}/services/{serviceId} ----------
+      match /services/{serviceId} {
+        allow get, list: if isSignedIn() && (isAdmin() || isBizOwner(bizId));
+        allow create: if isSignedIn()
+          && isValidId(serviceId)
+          && (isAdmin() || isBizOwner(bizId))
+          && (isAdmin() || incoming().ownerId == request.auth.uid)
+          && isValidService(incoming())
+          && isServerTimeNow(incoming().createdAt)
+          && isServerTimeNow(incoming().updatedAt);
+        allow update: if isSignedIn()
+          && (isAdmin() || existing().ownerId == request.auth.uid)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && isServerTimeNow(incoming().updatedAt)
+          && isValidService(incoming())
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'category', 'durationMinutes', 'priceRM',
+            'description', 'specialistName', 'specialistRole',
+            'imageUrl', 'active', 'updatedAt'
+          ]);
+        allow delete: if isSignedIn() && (isAdmin() || existing().ownerId == request.auth.uid);
+      }
+
+      // ---------- /businesses/{bizId}/bookings/{bookingId} ----------
+      match /bookings/{bookingId} {
+        allow get, list: if isSignedIn() && (isAdmin() || isBizOwner(bizId));
+        allow create: if isSignedIn()
+          && isValidId(bookingId)
+          && (isAdmin() || isBizOwner(bizId))
+          && (isAdmin() || incoming().ownerId == request.auth.uid)
+          && isValidBooking(incoming())
+          && isServerTimeNow(incoming().createdAt)
+          && isServerTimeNow(incoming().updatedAt);
+        allow update: if isSignedIn()
+          && (isAdmin() || existing().ownerId == request.auth.uid)
+          && existing().status != 'cancelled'
+          && incoming().ownerId == existing().ownerId
+          && incoming().referenceCode == existing().referenceCode
+          && incoming().serviceId == existing().serviceId
+          && incoming().createdAt == existing().createdAt
+          && incoming().createdAtText == existing().createdAtText
+          && isServerTimeNow(incoming().updatedAt)
+          && isValidBooking(incoming())
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'date', 'timeSlot', 'paymentStatus', 'status',
+            'notes', 'calendarSynced', 'whatsappAutoNotify', 'duitNowRef',
+            'updatedAt'
+          ]);
+        allow delete: if isAdmin();
+      }
+
+      // ---------- /businesses/{bizId}/blockedSlots/{slotId} ----------
+      match /blockedSlots/{slotId} {
+        allow get, list: if isSignedIn() && (isAdmin() || isBizOwner(bizId));
+        allow create: if isSignedIn()
+          && isValidId(slotId)
+          && (isAdmin() || isBizOwner(bizId))
+          && (isAdmin() || incoming().ownerId == request.auth.uid)
+          && isValidBlockedSlot(incoming())
+          && isServerTimeNow(incoming().createdAt)
+          && isServerTimeNow(incoming().updatedAt);
+        allow update: if isSignedIn()
+          && (isAdmin() || existing().ownerId == request.auth.uid)
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && isServerTimeNow(incoming().updatedAt)
+          && isValidBlockedSlot(incoming())
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'date', 'timeSlot', 'reason', 'updatedAt'
+          ]);
+        allow delete: if isSignedIn() && (isAdmin() || existing().ownerId == request.auth.uid);
+      }
+
+      // ---------- /businesses/{bizId}/whatsappRules/{ruleId} ----------
+      match /whatsappRules/{ruleId} {
+        allow get, list: if isSignedIn() && (isAdmin() || isBizOwner(bizId));
+        allow create: if isSignedIn()
+          && isValidId(ruleId)
+          && (isAdmin() || isBizOwner(bizId))
+          && (isAdmin() || incoming().ownerId == request.auth.uid)
+          && isValidWhatsAppRule(incoming())
+          && isServerTimeNow(incoming().createdAt)
+          && isServerTimeNow(incoming().updatedAt);
+        allow update: if isSignedIn()
+          && (isAdmin() || existing().ownerId == request.auth.uid)
+          && incoming().ownerId == existing().ownerId
+          && incoming().trigger == existing().trigger
+          && incoming().createdAt == existing().createdAt
+          && isServerTimeNow(incoming().updatedAt)
+          && isValidWhatsAppRule(incoming())
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'description', 'enabled', 'template', 'updatedAt'
+          ]);
+        allow delete: if isAdmin();
+      }
+
+      // ---------- /businesses/{bizId}/whatsappLogs/{logId} ----------
+      // Append-only immutable audit log
+      match /whatsappLogs/{logId} {
+        allow get, list: if isSignedIn() && (isAdmin() || isBizOwner(bizId));
+        allow create: if isSignedIn()
+          && isValidId(logId)
+          && (isAdmin() || isBizOwner(bizId))
+          && (isAdmin() || incoming().ownerId == request.auth.uid)
+          && isValidWhatsAppLog(incoming())
+          && isServerTimeNow(incoming().createdAt);
+        allow update, delete: if false;
+      }
+    }
+
+    // ---------- /subPayments/{paymentId} ----------
+    match /subPayments/{paymentId} {
+      allow get, list: if isSignedIn() && (isAdmin() || existing().ownerId == request.auth.uid);
+      allow create: if isSignedIn()
+        && isValidId(paymentId)
+        && incoming().ownerId == request.auth.uid
+        && incoming().status == 'pending'
+        && exists(/databases/$(database)/documents/businesses/$(incoming().bizId))
+        && get(/databases/$(database)/documents/businesses/$(incoming().bizId)).data.ownerId == request.auth.uid
+        && isValidSubPayment(incoming())
+        && isServerTimeNow(incoming().createdAt)
+        && isServerTimeNow(incoming().updatedAt);
+      allow update: if isAdmin()
+        && existing().status == 'pending'
+        && incoming().status in ['approved', 'rejected']
+        && incoming().ownerId == existing().ownerId
+        && incoming().bizId == existing().bizId
+        && incoming().plan == existing().plan
+        && incoming().amountRM == existing().amountRM
+        && incoming().method == existing().method
+        && incoming().ref == existing().ref
+        && incoming().createdAtISO == existing().createdAtISO
+        && incoming().createdAt == existing().createdAt
+        && isServerTimeNow(incoming().updatedAt)
+        && isValidSubPayment(incoming())
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if false;
+    }
+  }
+}

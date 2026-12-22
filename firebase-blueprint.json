@@ -1,0 +1,647 @@
+{
+  "entities": {
+    "Admin": {
+      "title": "Admin",
+      "description": "Trusted marker document granting SaaS super-admin access.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Verified email address of the admin."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when admin entry was created."
+        }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private user account profile and notification preferences (PII isolated).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "whatsappReminder24h": {
+          "type": "boolean"
+        },
+        "whatsappReminder2h": {
+          "type": "boolean"
+        },
+        "autoExportICS": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "email",
+        "phone",
+        "whatsappReminder24h",
+        "whatsappReminder2h",
+        "autoExportICS",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Business": {
+      "title": "Business",
+      "description": "Multi-tenant TemuFlow SaaS business workspace and subscription metadata.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "ownerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "branchLocation": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "refCode": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 32,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "locked"]
+        },
+        "createdAtISO": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "activeUntilISO": {
+          "type": "string",
+          "maxLength": 10,
+          "description": "ISO date (YYYY-MM-DD) when Pro plan expires, or empty string."
+        },
+        "waAddonUntilISO": {
+          "type": "string",
+          "maxLength": 10,
+          "description": "ISO date (YYYY-MM-DD) when WhatsApp add-on expires, or empty string."
+        },
+        "duitNowMerchantName": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "duitNowMerchantId": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "whatsappSender": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "autoCalendarSync": {
+          "type": "boolean"
+        },
+        "openHour": {
+          "type": "string",
+          "pattern": "^[0-2][0-9]:[0-5][0-9]$"
+        },
+        "closeHour": {
+          "type": "string",
+          "pattern": "^[0-2][0-9]:[0-5][0-9]$"
+        },
+        "statsServices": {
+          "type": "integer"
+        },
+        "statsBookingsMonth": {
+          "type": "integer"
+        },
+        "statsWhatsappSent": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "ownerName",
+        "email",
+        "phone",
+        "branchLocation",
+        "refCode",
+        "status",
+        "createdAtISO",
+        "activeUntilISO",
+        "waAddonUntilISO",
+        "duitNowMerchantName",
+        "duitNowMerchantId",
+        "whatsappSender",
+        "autoCalendarSync",
+        "openHour",
+        "closeHour",
+        "statsServices",
+        "statsBookingsMonth",
+        "statsWhatsappSent",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ServiceItem": {
+      "title": "ServiceItem",
+      "description": "Bookable service item under a business workspace.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "durationMinutes": {
+          "type": "integer"
+        },
+        "priceRM": {
+          "type": "number"
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "specialistName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "specialistRole": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "active": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "category",
+        "durationMinutes",
+        "priceRM",
+        "description",
+        "specialistName",
+        "specialistRole",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "Customer appointment record with DuitNow QR or Pay at Counter details.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "referenceCode": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 40,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "serviceId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "serviceName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "specialistName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "customerPhone": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 32
+        },
+        "customerEmail": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "timeSlot": {
+          "type": "string",
+          "pattern": "^[0-2][0-9]:[0-5][0-9]$"
+        },
+        "durationMinutes": {
+          "type": "integer"
+        },
+        "priceRM": {
+          "type": "number"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["duitnow_qr", "pay_at_counter"]
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["paid", "pending_verification", "pay_at_counter"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["confirmed", "pending", "completed", "cancelled"]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "calendarSynced": {
+          "type": "boolean"
+        },
+        "whatsappAutoNotify": {
+          "type": "boolean"
+        },
+        "duitNowRef": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "createdAtText": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "referenceCode",
+        "serviceId",
+        "serviceName",
+        "specialistName",
+        "customerName",
+        "customerPhone",
+        "customerEmail",
+        "date",
+        "timeSlot",
+        "durationMinutes",
+        "priceRM",
+        "paymentMethod",
+        "paymentStatus",
+        "status",
+        "calendarSynced",
+        "whatsappAutoNotify",
+        "createdAtText",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BlockedSlot": {
+      "title": "BlockedSlot",
+      "description": "Calendar slot blocked by the business owner.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "date": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "timeSlot": {
+          "type": "string",
+          "pattern": "^[0-2][0-9]:[0-5][0-9]$"
+        },
+        "reason": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "date", "timeSlot", "reason", "createdAt", "updatedAt"]
+    },
+    "WhatsAppRule": {
+      "title": "WhatsAppRule",
+      "description": "Automated WhatsApp notification template rule.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "trigger": {
+          "type": "string",
+          "enum": [
+            "booking_created",
+            "payment_verified",
+            "reminder_24h",
+            "status_updated",
+            "manual_test"
+          ]
+        },
+        "enabled": {
+          "type": "boolean"
+        },
+        "template": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "description",
+        "trigger",
+        "enabled",
+        "template",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "WhatsAppLog": {
+      "title": "WhatsAppLog",
+      "description": "Immutable audit log of dispatched WhatsApp notifications.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "bookingRef": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "recipientName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "recipientPhone": {
+          "type": "string",
+          "maxLength": 32
+        },
+        "triggerType": {
+          "type": "string",
+          "enum": [
+            "booking_created",
+            "payment_verified",
+            "reminder_24h",
+            "status_updated",
+            "manual_test"
+          ]
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1200
+        },
+        "timestampText": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "deliveryState": {
+          "type": "string",
+          "enum": ["Terkirim", "Dibaca", "Beratur"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "bookingRef",
+        "recipientName",
+        "recipientPhone",
+        "triggerType",
+        "message",
+        "timestampText",
+        "deliveryState",
+        "createdAt"
+      ]
+    },
+    "SubscriptionPayment": {
+      "title": "SubscriptionPayment",
+      "description": "SaaS subscription payment request submitted by a business owner for admin review.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "bizId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "bizName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "plan": {
+          "type": "string",
+          "enum": ["pro", "wa_addon", "pro_wa"]
+        },
+        "amountRM": {
+          "type": "number"
+        },
+        "method": {
+          "type": "string",
+          "enum": ["duitnow_qr", "tng_ewallet"]
+        },
+        "ref": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 64
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "approved", "rejected"]
+        },
+        "createdAtISO": {
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "bizId",
+        "bizName",
+        "plan",
+        "amountRM",
+        "method",
+        "ref",
+        "status",
+        "createdAtISO",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Trusted admin marker docs used for RBAC privilege verification."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and notification preference documents."
+    },
+    "/businesses/{bizId}": {
+      "schema": { "$ref": "#/entities/Business" },
+      "description": "Multi-tenant business workspaces managed by their owners or SaaS admins."
+    },
+    "/businesses/{bizId}/services/{serviceId}": {
+      "schema": { "$ref": "#/entities/ServiceItem" },
+      "description": "Service catalog belonging to a business."
+    },
+    "/businesses/{bizId}/bookings/{bookingId}": {
+      "schema": { "$ref": "#/entities/Booking" },
+      "description": "Customer bookings belonging to a business."
+    },
+    "/businesses/{bizId}/blockedSlots/{slotId}": {
+      "schema": { "$ref": "#/entities/BlockedSlot" },
+      "description": "Blocked calendar slots belonging to a business."
+    },
+    "/businesses/{bizId}/whatsappRules/{ruleId}": {
+      "schema": { "$ref": "#/entities/WhatsAppRule" },
+      "description": "Automated WhatsApp notification templates for a business."
+    },
+    "/businesses/{bizId}/whatsappLogs/{logId}": {
+      "schema": { "$ref": "#/entities/WhatsAppLog" },
+      "description": "Audit log of dispatched WhatsApp messages for a business."
+    },
+    "/subPayments/{paymentId}": {
+      "schema": { "$ref": "#/entities/SubscriptionPayment" },
+      "description": "SaaS subscription payment proofs submitted by businesses and reviewed by admins."
+    }
+  }
+}

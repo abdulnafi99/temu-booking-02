@@ -1,0 +1,125 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  --forest: #173b2e;
+  --forest-2: #285947;
+  --forest-dk: #0f2920;
+  --gold: #c9a44c;
+  --gold-lt: #e3cb8a;
+  --duitnow: #ed2e67;
+  --surface-bg: #f1f4f2;
+  --ease-smooth: cubic-bezier(0.22, 0.9, 0.3, 1);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--surface-bg);
+    color: #16201b;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Luminous cool-alabaster frosted glass canvas (harmonized with deep forest & gold tokens) */
+.glass-canvas {
+  background-color: #f1f4f2;
+  background-image:
+    radial-gradient(at 6% 10%, rgba(196, 224, 214, 0.55) 0px, transparent 46%),
+    radial-gradient(at 92% 8%, rgba(227, 203, 138, 0.24) 0px, transparent 44%),
+    radial-gradient(at 84% 88%, rgba(198, 225, 215, 0.42) 0px, transparent 48%),
+    radial-gradient(at 14% 90%, rgba(218, 227, 223, 0.58) 0px, transparent 44%);
+  background-attachment: fixed;
+}
+
+/* Deep forest atmospheric hero surface (matching reference SaaS visual anchor) */
+.forest-hero {
+  background-color: #173b2e;
+  background-image:
+    radial-gradient(at 88% 12%, rgba(201, 164, 76, 0.22) 0px, transparent 48%),
+    radial-gradient(at 10% 88%, rgba(62, 107, 79, 0.65) 0px, transparent 52%),
+    linear-gradient(155deg, #173b2e 0%, #112d23 65%, #0d231b 100%);
+}
+
+/* Single-elevation frosted glass panel */
+.glass-panel {
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 10px 30px rgba(23, 59, 46, 0.055);
+}
+
+/* Dark forest glass panel for featured KPI / Subscription cards */
+.glass-dark {
+  background: linear-gradient(155deg, rgba(23, 59, 46, 0.96) 0%, rgba(15, 41, 32, 0.98) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  border: 1px solid rgba(227, 203, 138, 0.2);
+  box-shadow: 0 14px 32px rgba(15, 41, 32, 0.18);
+  color: #f4f6f4;
+}
+
+/* Elevated floating navigation dock glass */
+.glass-dock {
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.96);
+  box-shadow:
+    0 18px 46px -8px rgba(15, 41, 32, 0.2),
+    0 2px 10px rgba(15, 41, 32, 0.06);
+}
+
+/* Hide scrollbars cleanly for horizontal date strips */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Smooth print styles for Laporan / PDF */
+@media print {
+  body {
+    background: #ffffff !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .glass-panel,
+  .glass-dark {
+    background: #ffffff !important;
+    color: #0f172a !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

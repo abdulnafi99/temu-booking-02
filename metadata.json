@@ -1,0 +1,6 @@
+{
+  "name": "TemuFlow — SaaS Sistem Tempahan & Janji Temu PWA",
+  "description": "Aplikasi PWA tempahan janji temu SaaS bertemakan minimalis moden glassmorphism dengan User & Admin Dashboard, kalendar automatik, notifikasi WhatsApp real-time, QR DuitNow, dan Bayar di Kaunter.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
