@@ -64,7 +64,7 @@ export const DIRTY_DOZEN_CASES = [
     path: '/subPayments/pay_orphan',
     operation: 'create',
     auth: { uid: 'user_a', email: 'a@example.com', email_verified: true },
-    payload: { bizId: 'biz_victim', status: 'pending', plan: 'pro', amountRM: 29 },
+    payload: { bizId: 'biz_victim', status: 'pending', plan: 'pro', amountRM: 45 },
     expected: 'PERMISSION_DENIED',
   },
   {
@@ -73,7 +73,7 @@ export const DIRTY_DOZEN_CASES = [
     path: '/subPayments/pay_cheat',
     operation: 'create',
     auth: { uid: 'user_a', email: 'a@example.com', email_verified: true },
-    payload: { bizId: 'biz_a', status: 'approved', plan: 'pro', amountRM: 29 },
+    payload: { bizId: 'biz_a', status: 'approved', plan: 'pro', amountRM: 45 },
     expected: 'PERMISSION_DENIED',
   },
   {

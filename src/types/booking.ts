@@ -154,7 +154,7 @@ export interface LiveToast {
 }
 
 export const SAAS_PRICING = {
-  proMonthly: 29,
+  proMonthly: 45,
   waAddonMonthly: 15,
   trialDays: 14,
   freeLimits: {

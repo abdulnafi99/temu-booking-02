@@ -249,7 +249,7 @@ export function mapSubPaymentDoc(id: string, d: Record<string, unknown>): Subscr
     bizId: String(d.bizId ?? ''),
     bizName: String(d.bizName ?? ''),
     plan: (d.plan as SubPlanKey) || 'pro',
-    amountRM: Number(d.amountRM ?? 29),
+    amountRM: Number(d.amountRM ?? SAAS_PRICING.proMonthly),
     method: (d.method as SubscriptionPayment['method']) || 'duitnow_qr',
     ref: String(d.ref ?? ''),
     status: (d.status as SubscriptionPayment['status']) || 'pending',

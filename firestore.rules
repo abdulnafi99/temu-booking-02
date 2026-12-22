@@ -297,9 +297,9 @@ service cloud.firestore {
         && data.plan in ['pro', 'wa_addon', 'pro_wa']
         && data.amountRM is number
         && (
-          (data.plan == 'pro' && data.amountRM == 29)
+          (data.plan == 'pro' && data.amountRM == 45)
           || (data.plan == 'wa_addon' && data.amountRM == 15)
-          || (data.plan == 'pro_wa' && data.amountRM == 44)
+          || (data.plan == 'pro_wa' && data.amountRM == 60)
         )
         && data.method in ['duitnow_qr', 'tng_ewallet']
         && data.ref is string && data.ref.size() >= 3 && data.ref.size() <= 64

@@ -68,18 +68,40 @@ export const FirebaseProvider: React.FC<{ children: React.ReactNode }> = ({ chil
       const result = await signInWithPopup(auth, googleProvider);
       return result.user;
     } catch (error) {
+      console.error('Firebase Google Sign-In Error:', error);
       const code =
         typeof error === 'object' && error !== null && 'code' in error
           ? String((error as { code?: unknown }).code)
           : '';
+      const rawMessage = error instanceof Error ? error.message : String(error);
+      const currentHost = typeof window !== 'undefined' ? window.location.hostname : '';
+
       if (code === 'auth/popup-closed-by-user' || code === 'auth/cancelled-popup-request') {
         setAuthError('Log masuk Google dibatalkan.');
       } else if (code === 'auth/popup-blocked') {
-        setAuthError('Tetingkap pop-up disekat pelayar. Sila benarkan pop-up dan cuba semula.');
+        setAuthError(
+          'Tetingkap pop-up disekat pelayar. Sila benarkan pop-up atau buka aplikasi dalam tab baharu. [auth/popup-blocked]'
+        );
+      } else if (code === 'auth/unauthorized-domain') {
+        setAuthError(
+          `Domain "${currentHost}" belum dibenarkan di Firebase Console (Authentication → Settings → Authorized domains). Masukkan hostname sahaja tanpa "https://". [auth/unauthorized-domain]`
+        );
+      } else if (code === 'auth/operation-not-allowed') {
+        setAuthError(
+          'Google Sign-In belum diaktifkan di Firebase Console (Authentication → Sign-in method → Google). [auth/operation-not-allowed]'
+        );
       } else if (code === 'auth/network-request-failed') {
-        setAuthError('Rangkaian terputus. Sila semak sambungan internet anda.');
+        setAuthError('Rangkaian terputus. Sila semak sambungan internet anda. [auth/network-request-failed]');
+      } else if (code === 'auth/web-storage-unsupported') {
+        setAuthError(
+          'Pelayar menyekat storan/kuki pihak ketiga (biasanya dalam iframe atau mod peribadi). Cuba buka aplikasi dalam tab baharu. [auth/web-storage-unsupported]'
+        );
+      } else if (code === 'auth/api-key-not-valid.-please-pass-a-valid-api-key.' || code === 'auth/invalid-api-key') {
+        setAuthError(`API key Firebase tidak sah atau disekat referrer. [${code}]`);
       } else {
-        setAuthError('Log masuk Google gagal. Sila cuba sebentar lagi.');
+        setAuthError(
+          `Log masuk Google gagal (${code || rawMessage || 'unknown'}). Semak Authorized domains & Google provider di Firebase Console.`
+        );
       }
       return null;
     } finally {
